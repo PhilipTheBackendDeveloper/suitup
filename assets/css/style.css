@@ -78,6 +78,7 @@ table{border-collapse:collapse;width:100%}
 .i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .i.fill{fill:currentColor;stroke:none}
 .no-scroll{overflow:hidden}
+[hidden]{display:none!important}
 
 /* ==========================================================================
    3. LAYOUT HELPERS
@@ -276,6 +277,11 @@ li:hover>.dd,li:focus-within>.dd{opacity:1;visibility:visible;transform:none}
 .sres b{display:block;font-family:var(--f-serif);font-weight:400;font-size:24px;line-height:1.05;margin-top:12px}
 .sres span{font-size:14px;color:var(--brass-l);font-weight:700}
 .search__empty{margin-top:40px;color:#aab1ac}
+.search__clear{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brass-l);padding:8px 12px;border:1px solid rgba(216,188,132,.35);flex:none;transition:.25s}
+.search__clear:hover{background:var(--brass-l);color:var(--ink)}
+.search__go{padding:10px 18px;background:var(--brass);color:#14100a;font-size:13px;font-weight:700;letter-spacing:.04em;flex:none;transition:.25s}
+.search__go:hover{background:var(--brass-l)}
+.search__foot{margin-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:16px;border-top:1px solid rgba(216,188,132,.2);font-size:14px;color:#B9BEB9}
 
 /* mini cart */
 .mc-item{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:16px;padding:20px 0;border-bottom:1px solid var(--line);align-items:start;animation:fadeup .5s var(--ease) both}
@@ -948,9 +954,16 @@ li:hover>.dd,li:focus-within>.dd{opacity:1;visibility:visible;transform:none}
 .shop-banner h3{font-size:clamp(34px,4vw,60px);line-height:.98;margin-top:12px}
 .shop-banner p{color:#B9BEB9;margin-bottom:20px}
 @media (max-width:767px){.shop-banner{grid-template-columns:minmax(0,1fr)}}
-.noresult{display:none;text-align:center;padding:80px 20px;border:1px dashed var(--line)}
+.noresult{grid-column:1/-1;display:none;text-align:center;padding:80px 20px;border:1px dashed var(--line);background:rgba(255,255,255,.45)}
 .noresult.is-on{display:block}
 .noresult h3{font-size:44px;margin-bottom:10px}
+.shop-q{position:relative;margin-bottom:22px}
+.shop-q input{width:100%;min-height:44px;padding:10px 38px 10px 38px;border:1px solid var(--ink);background:#fff;font-size:14px}
+.shop-q input:focus{outline:none;border-color:var(--brass-d);box-shadow:0 0 0 3px rgba(179,139,77,.18)}
+.shop-q .i-q{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
+.shop-q__clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:grid;place-items:center;color:var(--ink-3)}
+.shop-q__clr:hover{color:var(--ink)}
+.range-note{font-size:12px;color:var(--ink-3);margin-top:6px;line-height:1.35}
 
 /* ==========================================================================
    17. PRODUCT PAGE
@@ -1345,26 +1358,94 @@ html,body{overflow-x:clip}
    ripples, fly-to-bag, wishlist burst, hover refinements
    ========================================================================== */
 
-/* ---- page curtain (enter + leave) ---- */
-.page-fade.curtain{position:fixed;inset:0;z-index:400;background:var(--bottle);display:grid;place-items:center;pointer-events:none;transform:translateY(-101%);transition:transform .68s cubic-bezier(.76,0,.24,1)}
-.page-fade.curtain::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 14px)}
-.page-fade.curtain::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--brass)}
-.curtain__logo{position:relative;font-family:var(--f-display);font-size:clamp(26px,4vw,46px);letter-spacing:.5em;padding-left:.5em;color:var(--brass-l)}
-.curtain__line{position:absolute;left:50%;top:calc(50% + 40px);width:120px;height:1px;background:var(--brass);transform:translateX(-50%) scaleX(0);transform-origin:left}
-.js .page-fade.curtain{transform:none;animation:curtainUp .9s cubic-bezier(.76,0,.24,1) .3s forwards}
-.js .page-fade.curtain .curtain__logo{animation:curtainLogo 1.1s ease .05s both}
-.js .page-fade.curtain .curtain__line{animation:curtainLine .7s var(--ease) .1s forwards}
-@keyframes curtainUp{to{transform:translateY(-101%)}}
-@keyframes curtainLogo{0%{opacity:0;transform:translateY(12px)}35%,70%{opacity:1;transform:none}100%{opacity:0}}
-@keyframes curtainLine{to{transform:translateX(-50%) scaleX(1)}}
-.page-fade.curtain.is-leaving{animation:none;transition:none;transform:translateY(101%)}
-.page-fade.curtain.is-leaving .curtain__logo,.page-fade.curtain.is-leaving .curtain__line{animation:none}
-.page-fade.curtain.is-leaving.is-on{pointer-events:all;transform:none;transition:transform .68s cubic-bezier(.76,0,.24,1)}
-.page-fade.curtain.is-leaving.is-on .curtain__logo{opacity:1;animation:none;transition:opacity .4s .3s}
-.page-fade.curtain.is-leaving:not(.is-on) .curtain__logo{opacity:0}
-/* first-viewport reveals wait for the curtain */
-.boot .split-words .w>span{transition-delay:calc(var(--i,0) * 80ms + 1000ms)}
-.boot [data-reveal]{transition-delay:calc(var(--d,0) * 90ms + 850ms)}
+/* ---- SUIT UP GH Atelier Preloader & Page Transition Curtain ---- */
+.page-fade.curtain{
+  position:fixed;inset:0;z-index:400;background:radial-gradient(ellipse 60% 55% at 50% 42%,#18362D 0%,var(--bottle) 68%,#081410 100%);
+  display:grid;place-items:center;pointer-events:none;
+  transform:translateY(-102%);clip-path:inset(0 0 0 0);
+  transition:transform .58s cubic-bezier(.76,0,.24,1)
+}
+.page-fade.curtain::before{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,rgba(216,188,132,.045) 0 1px,transparent 1px 18px);
+  pointer-events:none
+}
+.page-fade.curtain::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg,transparent 0%,var(--brass-d) 20%,var(--brass-l) 50%,var(--brass-d) 80%,transparent 100%)
+}
+.curtain__frame{
+  position:absolute;inset:clamp(14px,2.4vw,28px);
+  border:1px solid rgba(216,188,132,.2);pointer-events:none
+}
+.curtain__frame::before,.curtain__frame::after{
+  content:"";position:absolute;width:14px;height:14px;border-color:var(--brass-l);border-style:solid;opacity:.65
+}
+.curtain__frame::before{left:-1px;top:-1px;border-width:1.5px 0 0 1.5px}
+.curtain__frame::after{right:-1px;bottom:-1px;border-width:0 1.5px 1.5px 0}
+.curtain__inner{
+  position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:24px;gap:10px;max-width:440px
+}
+.curtain__seal{
+  position:relative;width:82px;height:82px;display:grid;place-items:center;margin-bottom:4px
+}
+.curtain__seal::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  border:1px solid rgba(216,188,132,.35);
+  box-shadow:0 0 40px rgba(216,188,132,.14)
+}
+.curtain__seal::after{
+  content:"";position:absolute;inset:5px;border-radius:50%;
+  border:1px dashed rgba(216,188,132,.5);
+  animation:curtainSpin 12s linear infinite
+}
+.curtain__logo{
+  position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:6px;
+  font-family:var(--f-sans);font-weight:700;font-size:clamp(22px,3.2vw,34px);
+  letter-spacing:.42em;padding-left:.42em;color:var(--brass-l);text-transform:uppercase
+}
+.curtain__seal svg{width:46px;height:36px;color:var(--brass-l)}
+.curtain__motto{
+  font-family:var(--f-serif);font-style:italic;font-size:clamp(18px,2vw,24px);
+  color:var(--chalk);letter-spacing:-.01em;opacity:.92
+}
+.curtain__loc{
+  font-size:10.5px;font-weight:700;letter-spacing:.28em;padding-left:.28em;
+  color:rgba(216,188,132,.75);text-transform:uppercase
+}
+.curtain__line{
+  position:relative;width:min(180px,46vw);height:1.5px;background:rgba(216,188,132,.22);
+  margin-top:8px;overflow:hidden
+}
+.curtain__line::after{
+  content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--brass-d),var(--brass-l),var(--chalk));
+  transform-origin:left;transform:scaleX(0)
+}
+/* First load vs fast subsequent navigation */
+.js.boot .page-fade.curtain{transform:none}
+.js.intro .page-fade.curtain{animation:curtainUp .62s cubic-bezier(.76,0,.24,1) .72s forwards}
+.js.intro .curtain__inner{animation:curtainLogo .9s var(--ease) both}
+.js.intro .curtain__line::after{animation:curtainSweep .65s var(--ease) .05s forwards}
+.js:not(.intro) .page-fade.curtain{animation:curtainUp .42s cubic-bezier(.76,0,.24,1) .14s forwards}
+.js:not(.intro) .curtain__inner{animation:curtainLogoFast .45s var(--ease) both}
+.js:not(.intro) .curtain__line::after{animation:curtainSweep .28s var(--ease) both}
+.page-fade.curtain.is-done{transform:translateY(-102%)!important;pointer-events:none!important}
+@keyframes curtainSpin{to{transform:rotate(360deg)}}
+@keyframes curtainUp{to{transform:translateY(-102%)}}
+@keyframes curtainLogo{0%{opacity:0;transform:translateY(14px) scale(.97)}35%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes curtainLogoFast{0%{opacity:.9;transform:translateY(4px)}60%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes curtainSweep{to{transform:scaleX(1)}}
+.page-fade.curtain.is-leaving{animation:none!important;transition:none;transform:translateY(102%)}
+.page-fade.curtain.is-leaving .curtain__inner,.page-fade.curtain.is-leaving .curtain__line::after{animation:none}
+.page-fade.curtain.is-leaving.is-on{pointer-events:all;transform:none;transition:transform .42s cubic-bezier(.76,0,.24,1)}
+.page-fade.curtain.is-leaving.is-on .curtain__inner{opacity:1;transition:opacity .25s .1s}
+.page-fade.curtain.is-leaving:not(.is-on) .curtain__inner{opacity:0}
+/* First-viewport reveals appear briskly right after curtain lifts */
+.boot.intro .split-words .w>span{transition-delay:calc(var(--i,0) * 65ms + 580ms)}
+.boot.intro [data-reveal]{transition-delay:calc(var(--d,0) * 75ms + 480ms)}
+.boot:not(.intro) .split-words .w>span{transition-delay:calc(var(--i,0) * 45ms + 140ms)}
+.boot:not(.intro) [data-reveal]{transition-delay:calc(var(--d,0) * 55ms + 120ms)}
 
 /* ---- scroll progress hairline ---- */
 .topprog{position:fixed;left:0;top:0;height:3px;width:100%;z-index:350;background:linear-gradient(90deg,var(--brass-d),var(--brass-l));transform:scaleX(0);transform-origin:left;pointer-events:none}
@@ -1482,20 +1563,20 @@ html,body{overflow-x:clip}
    ========================================================================== */
 .logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-sans);font-weight:700;font-size:clamp(16px,1.4vw,20px);letter-spacing:.28em;padding-left:.28em;color:var(--chalk);line-height:1;white-space:nowrap;text-transform:uppercase}
 .logo svg{width:28px;height:22px;flex:none;color:var(--brass-l)}
-.curtain__logo{display:inline-flex;flex-direction:column;align-items:center;gap:14px;font-family:var(--f-sans);font-weight:700;letter-spacing:.38em;padding-left:.38em}
-.curtain__logo svg{width:64px;height:48px;color:var(--brass-l)}
 
 /* Real photography framing in cards, thumbnails, search & checkout */
 .pcard__media{background:var(--bg,#1a1f1d)}
-.pcard__imgs img,.pcard__imgs video{position:absolute;inset:0;left:0;top:0;width:100%;height:100%;max-width:none;transform:none;object-fit:cover;object-position:center 18%;filter:none;transition:transform .9s var(--ease),opacity .6s var(--ease)}
+.pcard__imgs img,.pcard__imgs .vid-preview{position:absolute;inset:0;left:0;top:0;width:100%;height:100%;max-width:none;transform:none;object-fit:cover;object-position:center 18%;filter:none;transition:transform .9s var(--ease),opacity .55s var(--ease)}
+.pcard__imgs .vid-preview{opacity:0;pointer-events:none;z-index:2}
 .pcard__imgs .img-b{inset:0;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;transform:scale(1.05);opacity:0}
 .pcard:hover .img-a{transform:scale(1.04);opacity:1}
 .pcard.has-alt:hover .img-a{opacity:0}
 .pcard.has-alt:hover .img-b{opacity:1;transform:scale(1)}
+.pcard__media.is-playing .vid-preview{opacity:1}
 .pcard__media.is-contain .pcard__imgs img,
 .pcard__media.is-contain .pcard__imgs .img-b{object-fit:contain;padding:12px;object-position:center}
 .pcard__media.has-video::after{content:"REEL";position:absolute;right:14px;bottom:14px;z-index:3;background:rgba(13,31,26,.82);color:var(--brass-l);border:1px solid rgba(216,188,132,.45);font-size:10px;font-weight:700;letter-spacing:.12em;padding:4px 8px;pointer-events:none;transition:opacity .3s}
-.pcard:hover .pcard__media.has-video::after{opacity:0}
+.pcard:hover .pcard__media.has-video::after,.pcard__media.is-playing::after{opacity:0}
 
 .mc-item__img img,.cart-row__img img,.os__i img{width:100%;height:100%;margin-top:0;object-fit:cover;object-position:center 18%}
 .sres img{width:100%;height:220px;object-fit:cover;object-position:center 18%}
@@ -1505,6 +1586,8 @@ html,body{overflow-x:clip}
 .stage::before{display:none}
 .stage .garm{inset:0;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 15%;transform:none;filter:none}
 .stage .full{object-position:center 18%}
+.stage.is-contain{background:#2B211A}
+.stage.is-contain .garm,.stage.is-contain .full{object-fit:contain;padding:20px;object-position:center}
 .stage video.stage__vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;background:#09110e;display:none}
 .stage.is-video video.stage__vid{display:block}
 .stage.is-video{cursor:default}
@@ -1575,4 +1658,11 @@ html,body{overflow-x:clip}
 .price-enq{font-size:14px;font-weight:700;color:var(--brass-d)}
 .map iframe{width:100%;height:100%;border:0;display:block}
 .auth__art>img{inset:0;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center top;transform:none;animation:none;opacity:.52;filter:none}
+@media (max-width:420px){
+  .buybar{padding:10px 14px;gap:8px}
+  .buybar>div{min-width:0;flex:1}
+  .buybar b{display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .buybar .btn{padding:0 14px;font-size:13px;flex:none}
+}
+
 

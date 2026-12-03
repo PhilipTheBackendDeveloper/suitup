@@ -1,0 +1,18 @@
+# Exclude non-web raw source archives, local dev server, unused template assets, and private files
+server.js
+server-data/
+*.docx
+photo_*
+telegram-*.mp4
+assets/img/previews/
+assets/img/products/
+assets/img/macro/
+assets/img/swatches/
+assets/img/illustrations/
+assets/js/landing.js
+.env
+.env.local
+.env.*.local
+.git/
+.DS_Store
+node_modules/

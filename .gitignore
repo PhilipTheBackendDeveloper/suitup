@@ -1,0 +1,8 @@
+# Local runtime data & environment secrets
+server-data/
+.env
+.env.local
+.env.*.local
+.vercel/
+.DS_Store
+node_modules/

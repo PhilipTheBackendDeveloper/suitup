@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0D1F1A">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
-<script>document.documentElement.className+=' js boot';setTimeout(function(){document.documentElement.classList.remove('boot')},2400);</script>
+<script>(function(){var r=document.documentElement;r.className+=' js boot';try{if(!sessionStorage.getItem('su_intro')){r.className+=' intro';sessionStorage.setItem('su_intro','1');}}catch(e){r.className+=' intro';}setTimeout(function(){r.classList.remove('boot')},1500);})();</script>
 <style>body{overflow-x:hidden}</style>
 </head>
 <body class="page-post">
@@ -58,7 +58,7 @@
           <div><h6>Departments</h6><a href="shop.html?cat=suits">Suits <small>2pc &amp; DB</small></a><a href="shop.html?cat=tuxedos">Tuxedos <small>Black Tie</small></a><a href="shop.html?cat=shirts">Dress Shirts <small>ELUNO / GAUCHE</small></a><a href="shop.html?cat=knitwear">Quarter Zips <small>Knitwear</small></a><a href="shop.html?cat=accessories">Suspenders &amp; Ties <small>Boxed</small></a></div>
           <div><h6>Collections</h6><a href="shop.html">All Pieces</a><a href="shop.html?cat=bespoke">SUIT UP! Bespoke</a><a href="product.html?id=su03">Starter Two-Piece · GH₵ 600</a><a href="product.html?id=su01">Pinstripe DB · GH₵ 1,200</a></div>
           <div><h6>Showroom</h6><a href="fittings.html">Book a Fitting</a><a href="journal.html">Lookbook &amp; Reels</a><a href="contact.html">Visit Dansoman Store</a><a href="faq.html">Delivery &amp; Sizing FAQ</a></div>
-          <a class="mega__feat" href="product.html?id=su05"><img src="assets/img/suitup/tuxedo-burgundy-brocade-editorial.jpg" alt="Burgundy Brocade Crystal-Lapel Tuxedo"><span><small>Time Collection</small>Burgundy Crystal Tuxedo</span></a>
+          <a class="mega__feat" href="product.html?id=su05"><img src="assets/img/suitup/lookbook-blacktie-wide.jpg" alt="Ivory crystal shawl and burgundy brocade evening tuxedos" style="object-position:center 22%"><span><small>Time Collection</small>Black Tie &amp; Crystal Tuxedos</span></a>
         </div></div></li>
       <li><a class="nav-link" href="fittings.html" data-page="fittings.html">Bespoke &amp; Fittings</a></li>
       <li><a class="nav-link" href="journal.html" data-page="journal.html post.html">Lookbook</a></li>
@@ -105,7 +105,7 @@
   <div class="search__in">
     <button class="icon-btn search__close" data-close aria-label="Close search"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
     <form role="search"><label for="q">Search Suit Up Ghana</label>
-      <div class="search__field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Pinstripe, tuxedo, ELUNO, suspenders…" autocomplete="off"></div></form>
+      <div class="search__field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Pinstripe, tuxedo, ELUNO, suspenders…" autocomplete="off"><button type="button" class="search__clear" data-search-clear hidden>Clear</button><button type="submit" class="search__go">Shop results</button></div></form>
     <div class="search__tags"><span>Popular:</span><button type="button">Pinstripe</button><button type="button">Tuxedo</button><button type="button">Quarter-Zip</button><button type="button">ELUNO</button><button type="button">Suspenders</button></div>
     <div class="search__res"></div><p class="search__empty" hidden></p>
   </div>
@@ -116,7 +116,7 @@
 <section class="post-h"><div class="container"><nav aria-label="Breadcrumb"><ul class="crumb"><li><a href="index.html">Home</a></li><li><a href="journal.html">Lookbook</a></li><li aria-current="page">Showroom Feature</li></ul></nav>
   <h1 class="split-words">Every detail is intentional: Inside Suit Up! Dansoman</h1>
   <div class="byline"><span class="avatar">SU</span><div><b>Suit Up Ghana</b>Dansoman Control, Sahara Bus Stop · Accra</div></div>
-  <div class="post-cover" data-reveal="zoom"><img src="assets/img/suitup/tuxedo-black-shawl-seated.jpg" alt="Suit Up black-tie tailoring" style="object-position:center 22%"></div></div></section>
+  <div class="post-cover" data-reveal="zoom"><img src="assets/img/suitup/atelier-editorial-wide.jpg" alt="Suit Up Ghana Dansoman showroom tailoring editorial" style="object-position:center center"></div></div></section>
 <section><div class="container"><div class="article">
   <aside class="article__share"><b>Share &amp; Connect</b>
     <button data-copy><svg class="i" aria-hidden="true"><use href="#i-link"/></svg> Copy link</button>
@@ -162,7 +162,7 @@
 <div class="toasts" aria-live="polite"></div>
 <button class="totop" aria-label="Back to top"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
 <div class="cookie" role="dialog" aria-label="Cookies"><b>Your bag &amp; wishlist</b><p>We store your saved pieces locally in your browser so they stay ready while you browse.</p><div class="row"><button class="btn btn--brass btn--sm" data-cookie="accept">Accept</button><button class="btn btn--ghost on-dark btn--sm" data-cookie="decline">Decline</button></div></div>
-<div class="page-fade curtain" aria-hidden="true"><span class="curtain__logo"><svg aria-hidden="true"><use href="#i-suitup"/></svg><span>SUIT UP!</span></span><i class="curtain__line"></i></div>
+<div class="page-fade curtain" aria-hidden="true"><div class="curtain__frame"></div><div class="curtain__inner"><div class="curtain__seal"><svg aria-hidden="true"><use href="#i-suitup"/></svg></div><span class="curtain__logo">SUIT UP!</span><span class="curtain__motto">Every detail is intentional.</span><span class="curtain__loc">Dansoman Control · Accra</span><i class="curtain__line"></i></div></div>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/motion.js"></script>

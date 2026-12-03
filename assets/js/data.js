@@ -52,15 +52,15 @@ window.SUITUP_PRODUCTS = [
       {
         n: 'Midnight Navy Pinstripe',
         h: '#1A2438',
-        i: 'assets/img/suitup/tuxedo-black-shawl-car.jpg',
-        m: 'assets/img/suitup/tuxedo-black-shawl-seated.jpg',
+        i: 'assets/img/suitup/suit-navy-pinstripe-db.jpg',
+        m: 'assets/img/suitup/suit-executive-three-piece.jpg',
         v: 'assets/media/navy-pinstripe-db.mp4'
       },
       {
         n: 'Charcoal Pinstripe',
         h: '#252629',
-        i: 'assets/img/suitup/tuxedo-black-shawl-seated.jpg',
-        m: 'assets/img/suitup/tuxedo-black-shawl-smile.jpg',
+        i: 'assets/img/suitup/suit-executive-three-piece.jpg',
+        m: 'assets/img/suitup/suit-starter-two-piece.jpg',
         v: 'assets/media/pinstripe-1200-campaign.mp4'
       }
     ],
@@ -92,8 +92,8 @@ window.SUITUP_PRODUCTS = [
       {
         n: 'Sandy Caramel Pinstripe',
         h: '#B89165',
-        i: 'assets/img/suitup/outfit-taupe-stripe-navy-tie.jpg',
-        m: 'assets/img/suitup/shirt-eluno-taupe-pinstripe.jpg',
+        i: 'assets/img/suitup/suit-camel-pinstripe-db.jpg',
+        m: 'assets/img/suitup/outfit-taupe-stripe-navy-tie.jpg',
         v: 'assets/media/camel-pinstripe-db.mp4'
       }
     ],
@@ -125,25 +125,26 @@ window.SUITUP_PRODUCTS = [
       {
         n: 'Classic Charcoal',
         h: '#2C2F33',
-        i: 'assets/img/suitup/tuxedo-black-shawl-smile.jpg',
-        m: 'assets/img/suitup/tuxedo-black-shawl-seated.jpg'
+        i: 'assets/img/suitup/suit-starter-two-piece.jpg',
+        m: 'assets/img/suitup/suit-executive-three-piece.jpg'
       },
       {
         n: 'Deep Navy',
         h: '#1B2538',
-        i: 'assets/img/suitup/tuxedo-black-shawl-car.jpg',
+        i: 'assets/img/suitup/suit-navy-pinstripe-db.jpg',
         m: 'assets/img/suitup/outfit-ice-blue-burgundy-tie.jpg'
       },
       {
         n: 'Terracotta',
         h: '#A05232',
-        i: 'assets/img/suitup/knit-quarter-zip-terracotta.jpg',
+        i: 'assets/img/suitup/suit-terracotta-three-piece.jpg',
         m: 'assets/img/suitup/knit-quarter-zip-terracotta-detail.jpg'
       }
     ],
     gallery: [
       { type: 'video', src: 'assets/media/atelier-showroom-tour.mp4', label: 'Showroom Racks' },
-      { type: 'img', src: 'assets/img/suitup/tuxedo-black-shawl-smile.jpg', label: 'Fitted Look' }
+      { type: 'img', src: 'assets/img/suitup/suit-starter-two-piece.jpg', label: 'Classic Charcoal' },
+      { type: 'img', src: 'assets/img/suitup/suit-terracotta-three-piece.jpg', label: 'Terracotta Edition' }
     ]
   },
   {
@@ -229,13 +230,14 @@ window.SUITUP_PRODUCTS = [
       {
         n: 'Ivory & Black Crystal',
         h: '#EAE6DD',
-        i: 'assets/img/suitup/tuxedo-black-shawl-smile.jpg',
+        i: 'assets/img/suitup/tuxedo-ivory-crystal.jpg',
         m: 'assets/img/suitup/tuxedo-burgundy-brocade-editorial.jpg',
         v: 'assets/media/ivory-crystal-tuxedo.mp4'
       }
     ],
     gallery: [
       { type: 'video', src: 'assets/media/ivory-crystal-tuxedo.mp4', label: '360° Tuxedo Reel' },
+      { type: 'img', src: 'assets/img/suitup/tuxedo-ivory-crystal.jpg', label: 'Studio Front' },
       { type: 'img', src: 'assets/img/suitup/tuxedo-burgundy-brocade-editorial.jpg', label: 'Companion Gala Piece' }
     ]
   },
@@ -261,21 +263,22 @@ window.SUITUP_PRODUCTS = [
       {
         n: 'Deep Charcoal Navy',
         h: '#162028',
-        i: 'assets/img/suitup/tuxedo-black-shawl-seated.jpg',
-        m: 'assets/img/suitup/tuxedo-black-shawl-car.jpg',
+        i: 'assets/img/suitup/suit-executive-three-piece.jpg',
+        m: 'assets/img/suitup/suit-navy-pinstripe-db.jpg',
         v: 'assets/media/executive-three-piece-film.mp4'
       },
       {
         n: 'Warm Terracotta',
         h: '#A95836',
-        i: 'assets/img/suitup/knit-quarter-zip-terracotta.jpg',
+        i: 'assets/img/suitup/suit-terracotta-three-piece.jpg',
         m: 'assets/img/suitup/knit-quarter-zip-terracotta-detail.jpg',
         v: 'assets/media/atelier-showroom-tour.mp4'
       }
     ],
     gallery: [
       { type: 'video', src: 'assets/media/executive-three-piece-film.mp4', label: 'Executive Film' },
-      { type: 'video', src: 'assets/media/atelier-showroom-tour.mp4', label: 'Terracotta 3-Piece' }
+      { type: 'img', src: 'assets/img/suitup/suit-executive-three-piece.jpg', label: 'Charcoal Navy 3-Piece' },
+      { type: 'img', src: 'assets/img/suitup/suit-terracotta-three-piece.jpg', label: 'Terracotta 3-Piece' }
     ]
   },
   {
@@ -482,7 +485,8 @@ window.SUITUP_PRODUCTS = [
     ],
     gallery: [
       { type: 'video', src: 'assets/media/atelier-showroom-tour.mp4', label: 'Inside the Showroom' },
-      { type: 'img', src: 'assets/img/suitup/tuxedo-burgundy-brocade-editorial.jpg', label: 'Bespoke Statement' }
+      { type: 'img', src: 'assets/img/suitup/tuxedo-burgundy-brocade-editorial.jpg', label: 'Bespoke Statement' },
+      { type: 'img', src: 'assets/img/suitup/suit-terracotta-three-piece.jpg', label: 'Terracotta 3-Piece Commission' }
     ]
   }
 ];
@@ -494,7 +498,7 @@ window.SUITUP_REELS = [
     title: 'Inside Dansoman Showroom',
     caption: 'Bespoke labels, tie wall, leather boots & ready-to-wear racks at Dansoman Control.',
     src: 'assets/media/atelier-showroom-tour.mp4',
-    poster: 'assets/img/suitup/knit-quarter-zip-terracotta.jpg',
+    poster: 'assets/img/suitup/suit-terracotta-three-piece.jpg',
     productId: 'su12',
     tag: 'Showroom Tour'
   },
@@ -503,7 +507,7 @@ window.SUITUP_REELS = [
     title: 'Double-Breasted Lineup — GH₵ 1,200',
     caption: 'Pinstripe 6×2 double-breasted suits in charcoal and midnight navy.',
     src: 'assets/media/pinstripe-1200-campaign.mp4',
-    poster: 'assets/img/suitup/tuxedo-black-shawl-car.jpg',
+    poster: 'assets/img/suitup/suit-navy-pinstripe-db.jpg',
     productId: 'su01',
     tag: 'GH₵ 1,200'
   },
@@ -512,7 +516,7 @@ window.SUITUP_REELS = [
     title: 'Midnight Navy Pinstripe 6×2',
     caption: 'Structured peak lapels, ticket pocket & crisp white shirting.',
     src: 'assets/media/navy-pinstripe-db.mp4',
-    poster: 'assets/img/suitup/tuxedo-black-shawl-seated.jpg',
+    poster: 'assets/img/suitup/suit-navy-pinstripe-db.jpg',
     productId: 'su01',
     tag: 'Executive'
   },
@@ -521,7 +525,7 @@ window.SUITUP_REELS = [
     title: 'Sandy Caramel Pinstripe 6×2',
     caption: 'Warm camel pinstripe tailored with dark horn buttons and collar-pin shirt.',
     src: 'assets/media/camel-pinstripe-db.mp4',
-    poster: 'assets/img/suitup/outfit-taupe-stripe-navy-tie.jpg',
+    poster: 'assets/img/suitup/suit-camel-pinstripe-db.jpg',
     productId: 'su02',
     tag: 'Time Collection'
   },
@@ -530,7 +534,7 @@ window.SUITUP_REELS = [
     title: 'Ivory Crystal Shawl Tuxedo',
     caption: 'Hand-embellished black shawl collar and cascading crystal trim for grand entrances.',
     src: 'assets/media/ivory-crystal-tuxedo.mp4',
-    poster: 'assets/img/suitup/tuxedo-black-shawl-smile.jpg',
+    poster: 'assets/img/suitup/tuxedo-ivory-crystal.jpg',
     productId: 'su06',
     tag: 'Weddings'
   },
@@ -539,7 +543,7 @@ window.SUITUP_REELS = [
     title: 'Executive Three-Piece Film',
     caption: 'Confidence in motion — peak-lapel three-piece tailoring in Accra.',
     src: 'assets/media/executive-three-piece-film.mp4',
-    poster: 'assets/img/suitup/tuxedo-burgundy-brocade-editorial.jpg',
+    poster: 'assets/img/suitup/suit-executive-three-piece.jpg',
     productId: 'su07',
     tag: 'Editorial Film'
   }

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://suitupgh.com/sitemap.xml
+Sitemap: https://suitup-lake.vercel.app/sitemap.xml

@@ -154,21 +154,56 @@
     $$('.modal').forEach(function (m) { on(m, 'click', function (e) { if (e.target === m) closePanel(); }); });
   }
 
+  function searchIndexText(p) {
+    return [
+      p.no,
+      p.name,
+      p.cat,
+      p.collection || '',
+      p.sub || '',
+      p.desc || '',
+      p.cloth || '',
+      p.fit || '',
+      p.tag || '',
+      hasPrice(p) ? String(p.price) : 'enquiry bespoke',
+      (p.sizes || []).join(' '),
+      (p.cols || []).map(function (c) { return c.n; }).join(' ')
+    ].join(' ').toLowerCase();
+  }
+
   function initSearch() {
     var box = $('#search'); if (!box) return;
-    var inp = $('input', box), out = $('.search__res', box), empty = $('.search__empty', box);
+    var inp = $('input', box), out = $('.search__res', box), empty = $('.search__empty', box), clr = $('[data-search-clear]', box);
+    var foot = $('.search__foot', box);
+    if (!foot && empty) {
+      foot = document.createElement('div');
+      foot.className = 'search__foot';
+      empty.parentNode.appendChild(foot);
+    }
     function render(q) {
-      q = q.trim().toLowerCase();
-      var list = !q ? PRODUCTS.slice(0, 4) : PRODUCTS.filter(function (p) {
-        return (p.name + ' ' + p.cat + ' ' + (p.collection || '') + ' ' + p.sub + ' ' + p.cols.map(function (c) { return c.n; }).join(' ')).toLowerCase().indexOf(q) > -1;
+      var raw = q.trim();
+      var term = raw.toLowerCase();
+      if (clr) clr.hidden = !raw;
+      var list = !term ? PRODUCTS.slice(0, 4) : PRODUCTS.filter(function (p) {
+        return searchIndexText(p).indexOf(term) > -1;
       });
       out.innerHTML = list.slice(0, 8).map(function (p) {
         return '<a class="sres" href="product.html?id=' + p.id + '"><img src="' + p.cols[0].i + '" alt="' + esc(p.name) + '"><b>' + esc(p.name) + '</b><span>' + money(p.price) + '</span></a>';
       }).join('');
       empty.hidden = list.length > 0;
-      empty.textContent = 'Nothing matches “' + inp.value + '”. Try “Pinstripe”, “Tuxedo”, “Shirt” or “Suspenders”.';
+      empty.textContent = 'Nothing matches “' + raw + '”. Try “Pinstripe”, “Tuxedo”, “Call to the Bar”, “600” or “ELUNO”.';
+      if (foot) {
+        if (list.length === 0) {
+          foot.innerHTML = '<span>Want something custom?</span><a class="link" style="color:var(--brass-l)" href="shop.html">Browse all ' + PRODUCTS.length + ' pieces →</a>';
+        } else if (term) {
+          foot.innerHTML = '<span>Showing ' + Math.min(8, list.length) + ' of ' + list.length + ' match(es)</span><a class="link" style="color:var(--brass-l)" href="shop.html?q=' + encodeURIComponent(raw) + '">Filter all in Shop →</a>';
+        } else {
+          foot.innerHTML = '<span>Featured on the rack in Dansoman</span><a class="link" style="color:var(--brass-l)" href="shop.html">Open full Shop →</a>';
+        }
+      }
     }
     on(inp, 'input', function () { render(inp.value); });
+    if (clr) on(clr, 'click', function () { inp.value = ''; render(''); inp.focus(); });
     $$('.search__tags button', box).forEach(function (b) { on(b, 'click', function () { inp.value = b.textContent; render(inp.value); inp.focus(); }); });
     on($('form', box), 'submit', function (e) {
       e.preventDefault();
@@ -410,18 +445,9 @@
     var hasAlt = !vidSrc && c0.m && c0.m !== c0.i;
     var priceHtml = hasPrice(p) ? money(p.price) : '<span class="price-enq">Price on enquiry</span>';
     var delayAttr = typeof delayIdx === 'number' ? ' style="--d:' + (delayIdx % 3) + '"' : '';
-    var vidTimeMap = {
-      'assets/media/navy-pinstripe-db.mp4': '#t=2',
-      'assets/media/camel-pinstripe-db.mp4': '#t=3',
-      'assets/media/ivory-crystal-tuxedo.mp4': '#t=3',
-      'assets/media/executive-three-piece-film.mp4': '#t=4',
-      'assets/media/atelier-showroom-tour.mp4': p.id === 'su12' ? '#t=25' : '#t=26',
-      'assets/media/pinstripe-1200-campaign.mp4': '#t=3'
-    };
-    var mediaInner = vidSrc
-      ? '<video class="img-a" src="' + vidSrc + (vidTimeMap[vidSrc] || '#t=2') + '" poster="' + c0.i + '" muted playsinline loop preload="metadata"></video>'
-      : '<img class="img-a" src="' + c0.i + '" alt="' + esc(p.name + ' — ' + c0.n) + '" loading="lazy">' +
-        (hasAlt ? '<img class="img-b" src="' + c0.m + '" alt="" loading="lazy">' : '');
+    var mediaInner = '<img class="img-a" src="' + c0.i + '" alt="' + esc(p.name + ' — ' + c0.n) + '" loading="lazy">' +
+      (hasAlt ? '<img class="img-b" src="' + c0.m + '" alt="" loading="lazy">' : '') +
+      (vidSrc ? '<video class="vid-preview" data-vidsrc="' + vidSrc + '" poster="' + c0.i + '" muted playsinline loop preload="none"></video>' : '');
     return '<article class="pcard' + (so ? ' is-soldout' : '') + (hasAlt ? ' has-alt' : '') + '" data-reveal' + delayAttr +
       ' data-id="' + p.id + '" data-no="' + p.no + '" data-cat="' + p.cat + '" data-collection="' + esc(p.collection || '') + '"' +
       ' data-price="' + (hasPrice(p) ? p.price : -1) + '" data-sizes="' + p.sizes.join(',') + '" data-soldout="' + p.so.join(',') + '"' +
@@ -454,14 +480,20 @@
     on(document, 'mouseover', function (e) {
       var card = e.target.closest && e.target.closest('.pcard');
       if (card && !reduce) {
-        var v = $('video.img-a', card);
-        if (v && v.paused) v.play().catch(function () {});
+        var box = $('.pcard__media', card), v = $('video.vid-preview', card);
+        if (v) {
+          var ds = v.getAttribute('data-vidsrc');
+          if (ds && v.getAttribute('src') !== ds) { v.src = ds; v.load(); }
+          if (box) box.classList.add('is-playing');
+          if (v.paused) v.play().catch(function () {});
+        }
       }
     });
     on(document, 'mouseout', function (e) {
       var card = e.target.closest && e.target.closest('.pcard');
       if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
-        var v = $('video.img-a', card);
+        var box = $('.pcard__media', card), v = $('video.vid-preview', card);
+        if (box) box.classList.remove('is-playing');
         if (v && !v.paused) v.pause();
       }
     });
@@ -475,18 +507,22 @@
       }
       var d = e.target.closest('.pcard .dots button');
       if (d) {
-        var c = d.closest('.pcard'), a = $('.img-a', c), b = $('.img-b', c), vurl = d.getAttribute('data-vid');
+        var c = d.closest('.pcard'), a = $('img.img-a', c), b = $('img.img-b', c), v = $('video.vid-preview', c), box = $('.pcard__media', c), vurl = d.getAttribute('data-vid');
         $$('.dots button', c).forEach(function (x) { x.classList.toggle('is-on', x === d); });
-        if (a && a.tagName === 'VIDEO') {
-          if (vurl) { a.src = vurl + '#t=2'; a.load(); }
-          a.poster = d.getAttribute('data-img');
-        } else if (a) {
+        if (box) box.classList.remove('is-playing');
+        if (v) {
+          if (!v.paused) v.pause();
+          if (vurl) v.setAttribute('data-vidsrc', vurl);
+          v.poster = d.getAttribute('data-img');
+          v.removeAttribute('src');
+        }
+        if (a) {
           a.style.opacity = 0;
           setTimeout(function () {
             a.src = d.getAttribute('data-img');
             if (b && d.getAttribute('data-macro')) b.src = d.getAttribute('data-macro');
             a.style.opacity = '';
-          }, 180);
+          }, 160);
         }
       }
     });
@@ -503,11 +539,81 @@
     var cards = $$('.pcard', grid);
 
     var PAGE = 12, shown = PAGE;
+    var ALIAS_CAT = {
+      'shop6c8c.html': 'suits',
+      'shopf083.html': 'tuxedos',
+      'shop8e9e.html': 'shirts',
+      'shop18e0.html': 'knitwear',
+      'shop1ff9.html': 'accessories'
+    };
+    var CAT_TITLES = {
+      all: { title: 'The Collection', crumb: 'Collection' },
+      suits: { title: 'Tailored Suits', crumb: 'Suits' },
+      tuxedos: { title: 'Tuxedos & Black Tie', crumb: 'Tuxedos' },
+      shirts: { title: 'Dress Shirts & Ties', crumb: 'Shirts & Ties' },
+      knitwear: { title: 'Quarter-Zip Knitwear', crumb: 'Quarter Zips' },
+      accessories: { title: 'Boxed Suspenders & Acc.', crumb: 'Accessories' },
+      bespoke: { title: 'SUIT UP! Bespoke', crumb: 'Bespoke' }
+    };
+    var COLOUR_SYNONYMS = {
+      Navy: ['navy'],
+      Black: ['black'],
+      Charcoal: ['charcoal', 'slate'],
+      Burgundy: ['burgundy', 'plum'],
+      Caramel: ['caramel', 'brown', 'espresso', 'tan'],
+      Terracotta: ['terracotta'],
+      Ivory: ['ivory', 'white', 'cream'],
+      Green: ['green', 'sage'],
+      Blue: ['blue', 'sky', 'ice'],
+      Taupe: ['taupe', 'stone', 'silver']
+    };
+
     var f = { cat: 'all', size: [], col: [], collection: [], min: 0, max: 1500, pricedOnly: false, sort: 'new', q: '' };
     var qs = new URLSearchParams(location.search);
+    var pageFile = location.pathname.split('/').pop() || 'shop.html';
     if (qs.get('cat')) f.cat = qs.get('cat');
+    else if (ALIAS_CAT[pageFile]) f.cat = ALIAS_CAT[pageFile];
     if (qs.get('q')) f.q = qs.get('q').trim().toLowerCase();
+    if (qs.get('size')) f.size = qs.get('size').split(',').filter(Boolean);
+    if (qs.get('col')) f.col = qs.get('col').split(',').filter(Boolean);
+    if (qs.get('collection')) f.collection = qs.get('collection').split(',').filter(Boolean);
+    if (qs.get('pricedOnly') === '1' || qs.get('pricedOnly') === 'true') f.pricedOnly = true;
+    if (qs.get('sort') && ['new', 'pop', 'low', 'high'].indexOf(qs.get('sort')) > -1) f.sort = qs.get('sort');
+    if (qs.get('min')) f.min = Math.max(0, Math.min(1400, parseInt(qs.get('min'), 10) || 0));
+    if (qs.get('max')) f.max = Math.max(f.min + 100, Math.min(1500, parseInt(qs.get('max'), 10) || 1500));
+
     var minI = $('[data-min]'), maxI = $('[data-max]'), fill = $('.range__fill');
+    var shopQ = $('[data-shop-q]'), shopQClr = $('[data-shop-q-clr]'), sortEl = $('[data-sort]');
+
+    function syncControlsFromState() {
+      if (minI) minI.value = f.min;
+      if (maxI) maxI.value = f.max;
+      if (sortEl) sortEl.value = f.sort;
+      if (shopQ) shopQ.value = f.q;
+      if (shopQClr) shopQClr.hidden = !f.q;
+      $$('[data-f]').forEach(function (inp) {
+        var k = inp.getAttribute('data-f');
+        if (k === 'pricedOnly') inp.checked = !!f.pricedOnly;
+        else if (Array.isArray(f[k])) inp.checked = f[k].indexOf(inp.value) > -1;
+      });
+    }
+
+    function syncUrl() {
+      if (!window.history || !window.history.replaceState) return;
+      var p = new URLSearchParams();
+      if (f.cat && f.cat !== 'all') p.set('cat', f.cat);
+      if (f.q) p.set('q', f.q);
+      if (f.size.length) p.set('size', f.size.join(','));
+      if (f.col.length) p.set('col', f.col.join(','));
+      if (f.collection.length) p.set('collection', f.collection.join(','));
+      if (f.min > 0) p.set('min', String(f.min));
+      if (f.max < 1500) p.set('max', String(f.max));
+      if (f.pricedOnly) p.set('pricedOnly', '1');
+      if (f.sort !== 'new') p.set('sort', f.sort);
+      var str = p.toString();
+      var base = ALIAS_CAT[pageFile] && !str ? pageFile : 'shop.html';
+      try { history.replaceState(null, '', base + (str ? '?' + str : '')); } catch (e) {}
+    }
 
     function priceUI() {
       if (!minI || !maxI || !fill) return;
@@ -528,38 +634,63 @@
       var d = c.dataset;
       if (f.cat !== 'all' && d.cat !== f.cat) return false;
       var price = +d.price;
+      var narrowedRange = f.min > 0 || f.max < 1500;
       if (f.pricedOnly && price < 0) return false;
-      if (price >= 0 && (price < f.min || price > f.max)) return false;
+      if (narrowedRange && (price < 0 || price < f.min || price > f.max)) return false;
       if (f.size.length) {
         var avail = d.sizes.split(',').filter(function (s) { return d.soldout.split(',').indexOf(s) < 0; });
         if (!f.size.some(function (s) { return avail.indexOf(s) > -1; })) return false;
       }
-      if (f.col.length && !f.col.some(function (c2) { return d.colours.toLowerCase().indexOf(c2.toLowerCase()) > -1; })) return false;
+      if (f.col.length) {
+        var colsHay = d.colours.toLowerCase();
+        var colOk = f.col.some(function (c2) {
+          var terms = COLOUR_SYNONYMS[c2] || [c2.toLowerCase()];
+          return terms.some(function (t) { return colsHay.indexOf(t) > -1; });
+        });
+        if (!colOk) return false;
+      }
       if (f.collection.length && f.collection.indexOf(d.collection) < 0) return false;
       if (f.q) {
         var p = byId[d.id];
-        var hay = (p.name + ' ' + p.cat + ' ' + p.collection + ' ' + p.sub + ' ' + d.colours).toLowerCase();
-        if (hay.indexOf(f.q) < 0) return false;
+        if (!p || searchIndexText(p).indexOf(f.q) < 0) return false;
       }
       return true;
     }
 
     function sortFn(a, b) {
       var A = a.dataset, B = b.dataset;
-      if (f.sort === 'low') return (+A.price < 0 ? 999999 : +A.price) - (+B.price < 0 ? 999999 : +B.price);
-      if (f.sort === 'high') return (+B.price < 0 ? -1 : +B.price) - (+A.price < 0 ? -1 : +A.price);
-      if (f.sort === 'pop') return B.pop - A.pop;
-      return A.no - B.no;
+      if (f.sort === 'low') {
+        var ap = +A.price < 0 ? 999999 : +A.price;
+        var bp = +B.price < 0 ? 999999 : +B.price;
+        return ap !== bp ? ap - bp : (+A.no - +B.no);
+      }
+      if (f.sort === 'high') {
+        var ah = +A.price < 0 ? -1 : +A.price;
+        var bh = +B.price < 0 ? -1 : +B.price;
+        return bh !== ah ? bh - ah : (+A.no - +B.no);
+      }
+      if (f.sort === 'pop') return (+B.pop - +A.pop) || (+A.no - +B.no);
+      return +A.no - +B.no;
+    }
+
+    function resetAllFilters() {
+      f.cat = 'all'; f.q = ''; f.size = []; f.col = []; f.collection = []; f.pricedOnly = false;
+      f.min = 0; f.max = 1500; f.sort = 'new';
+      syncControlsFromState();
+      priceUI();
+      shown = PAGE;
+      render(true);
     }
 
     function chips() {
       var box = $('[data-chips]'); if (!box) return;
       var h = '';
-      if (f.cat !== 'all') h += '<button class="fchip" data-rm="cat">' + esc(f.cat) + ' ' + icon('close') + '</button>';
+      if (f.cat !== 'all') h += '<button class="fchip" data-rm="cat">' + esc((CAT_TITLES[f.cat] && CAT_TITLES[f.cat].crumb) || f.cat) + ' ' + icon('close') + '</button>';
       if (f.q) h += '<button class="fchip" data-rm="q">“' + esc(f.q) + '” ' + icon('close') + '</button>';
       f.size.forEach(function (s) { h += '<button class="fchip" data-rm="size" data-v="' + esc(s) + '">Size ' + esc(s) + ' ' + icon('close') + '</button>'; });
       f.col.forEach(function (s) { h += '<button class="fchip" data-rm="col" data-v="' + esc(s) + '">' + esc(s) + ' ' + icon('close') + '</button>'; });
       f.collection.forEach(function (s) { h += '<button class="fchip" data-rm="collection" data-v="' + esc(s) + '">' + esc(s) + ' ' + icon('close') + '</button>'; });
+      if (f.min > 0 || f.max < 1500) h += '<button class="fchip" data-rm="price">' + money(f.min) + ' – ' + money(f.max) + ' ' + icon('close') + '</button>';
       if (f.pricedOnly) h += '<button class="fchip" data-rm="pricedOnly">Published GH₵ price ' + icon('close') + '</button>';
       if (h) h += '<button class="clear-all" data-rm="all">Clear all</button>';
       box.innerHTML = h;
@@ -580,9 +711,11 @@
         else if (vis.length > 0) { grid.appendChild(banner); banner.hidden = false; }
         else banner.hidden = true;
       }
-      if (none) grid.appendChild(none);
+      if (none) {
+        grid.appendChild(none);
+        none.classList.toggle('is-on', vis.length === 0);
+      }
       if (animate) { grid.classList.remove('is-filtering'); void grid.offsetWidth; grid.classList.add('is-filtering'); }
-      if (none) none.classList.toggle('is-on', vis.length === 0);
       var s = Math.min(shown, vis.length);
       $$('[data-count]').forEach(function (e) { e.textContent = s; });
       $$('[data-total]').forEach(function (e) { e.textContent = vis.length; });
@@ -590,7 +723,13 @@
       var more = $('[data-more]');
       if (more) { more.hidden = vis.length <= shown; more.textContent = 'Load ' + Math.min(PAGE, vis.length - shown) + ' more'; }
       $$('.fcats a').forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('data-cat') === f.cat); });
+      var meta = CAT_TITLES[f.cat] || CAT_TITLES.all;
+      var tEl = $('[data-shop-title]'), cEl = $('[data-shop-crumb]');
+      if (tEl && !tEl.querySelector('.w')) tEl.textContent = meta.title;
+      else if (tEl && tEl.dataset.baseTitle !== meta.title) { tEl.textContent = meta.title; tEl.dataset.baseTitle = meta.title; }
+      if (cEl) cEl.textContent = meta.crumb;
       chips();
+      syncUrl();
     }
 
     $$('.fcats a').forEach(function (a) {
@@ -604,33 +743,57 @@
         shown = PAGE; render(true);
       });
     });
-    on(minI, 'input', function () { priceUI(); }); on(maxI, 'input', function () { priceUI(); });
-    on(minI, 'change', function () { shown = PAGE; render(true); }); on(maxI, 'change', function () { shown = PAGE; render(true); });
-    on($('[data-sort]'), 'change', function (e) { f.sort = e.target.value; render(true); });
+    if (shopQ) {
+      on(shopQ, 'input', function () {
+        f.q = shopQ.value.trim().toLowerCase();
+        if (shopQClr) shopQClr.hidden = !f.q;
+        shown = PAGE; render(false);
+      });
+    }
+    if (shopQClr) {
+      on(shopQClr, 'click', function () {
+        f.q = '';
+        if (shopQ) shopQ.value = '';
+        shopQClr.hidden = true;
+        shown = PAGE; render(true);
+        if (shopQ) shopQ.focus();
+      });
+    }
+    var priceTimer = null;
+    function onPriceInput() {
+      priceUI();
+      clearTimeout(priceTimer);
+      priceTimer = setTimeout(function () { shown = PAGE; render(false); }, 40);
+    }
+    on(minI, 'input', onPriceInput); on(maxI, 'input', onPriceInput);
+    on(minI, 'change', function () { priceUI(); shown = PAGE; render(true); });
+    on(maxI, 'change', function () { priceUI(); shown = PAGE; render(true); });
+    on(sortEl, 'change', function (e) { f.sort = e.target.value; render(true); });
     on($('[data-more]'), 'click', function () { shown += PAGE; render(true); });
     on(document, 'click', function (e) {
       var r = e.target.closest('[data-rm]'); if (!r) return;
       var k = r.getAttribute('data-rm'), v = r.getAttribute('data-v');
-      if (k === 'all') {
-        f.cat = 'all'; f.q = ''; f.size = []; f.col = []; f.collection = []; f.pricedOnly = false;
-        $$('[data-f]').forEach(function (i) { i.checked = false; });
-      } else if (k === 'cat') f.cat = 'all';
-      else if (k === 'q') f.q = '';
+      if (k === 'all') { resetAllFilters(); return; }
+      else if (k === 'cat') f.cat = 'all';
+      else if (k === 'q') { f.q = ''; if (shopQ) shopQ.value = ''; if (shopQClr) shopQClr.hidden = true; }
+      else if (k === 'price') { f.min = 0; f.max = 1500; if (minI) minI.value = 0; if (maxI) maxI.value = 1500; priceUI(); }
       else if (k === 'pricedOnly') { f.pricedOnly = false; var cb = $('[data-f=pricedOnly]'); if (cb) cb.checked = false; }
       else if (f[k]) {
-        f[k].splice(f[k].indexOf(v), 1);
+        var idx = f[k].indexOf(v);
+        if (idx > -1) f[k].splice(idx, 1);
         var inp = $$('[data-f=' + k + ']').filter(function (i) { return i.value === v; })[0];
         if (inp) inp.checked = false;
       }
       shown = PAGE; render(true);
     });
-    on($('[data-reset]'), 'click', function () { var x = $('[data-rm=all]'); if (x) x.click(); else { f.cat = 'all'; render(true); } });
+    on($('[data-reset]'), 'click', resetAllFilters);
     $$('[data-dens]').forEach(function (b) {
       on(b, 'click', function () {
         grid.style.setProperty('--cols', b.getAttribute('data-dens'));
         $$('[data-dens]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
       });
     });
+    syncControlsFromState();
     priceUI(); render(false);
     refreshWish();
   }
@@ -672,6 +835,7 @@
     }
 
     var stage = $('.stage', root), garm = $('.garm', stage), full = $('.full', stage), vid = $('.stage__vid', stage);
+    if (stage) stage.classList.toggle('is-contain', !!p.contain);
     var thumbsWrap = $('.gallery__thumbs', root);
     var tagEl = $('.tag', stage);
     if (tagEl) {
@@ -739,6 +903,11 @@
           $('[data-col-name]', root).textContent = p.cols[i].n;
           garm.src = p.cols[i].i;
           var th = $('.gallery__thumbs .garm img', root); if (th) th.src = p.cols[i].i;
+          if (p.cols[i].v) {
+            var vIdx = -1;
+            slides.forEach(function (s, idx) { if (s.type === 'video' && vIdx < 0) vIdx = idx; });
+            if (vIdx > -1) slides[vIdx].src = p.cols[i].v;
+          }
           show(0);
           updateWA();
         });
@@ -854,16 +1023,39 @@
     if (el.type === 'checkbox') ok = el.checked;
     else if (el.required && !v) ok = false;
     else if (v && el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^@\s@]+$/.test(v)) { ok = false; msg = 'Please enter a valid email address.'; }
+    else if (v && el.type === 'tel' && !/^[+\d][\d\s()-]{6,22}$/.test(v)) { ok = false; msg = 'Please enter a valid phone / WhatsApp number.'; }
     else if (v && el.hasAttribute('minlength') && v.length < +el.getAttribute('minlength')) { ok = false; msg = 'Please use at least ' + el.getAttribute('minlength') + ' characters.'; }
     var er = $('.err', wrap); if (er) er.textContent = msg;
     wrap.classList.toggle('is-bad', !ok); return ok;
   }
   function validateGroup(scope) {
     var bad = null;
-    $$('.field', scope).forEach(function (w) { if (!$('[required]', w)) return; if (!validateField(w) && !bad) bad = w; });
+    $$('.field', scope).forEach(function (w) {
+      var i = $('input,select,textarea', w);
+      var hasVal = i && i.value && i.value.trim();
+      if (!$('[required]', w) && !hasVal) return;
+      if (!validateField(w) && !bad) bad = w;
+    });
     if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); var i = $('input,select,textarea', bad); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, 350); }
     return !bad;
   }
+  function postApi(endpoint, payload) {
+    if (typeof fetch !== 'function' || location.protocol === 'file:') return Promise.resolve({ ok: false, offline: true });
+    return fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (data) {
+        if (r.ok && data) return data;
+        if (r.status === 404 || r.status === 405 || r.status === 503 || (data && data.code === 'STORAGE_NOT_CONFIGURED')) {
+          return { ok: false, offline: true, unconfigured: r.status === 503 };
+        }
+        return { ok: false, status: r.status, error: (data && data.error) || 'Please verify your details and try again.' };
+      });
+    }).catch(function () { return { ok: false, offline: true }; });
+  }
+
   function initForms() {
     $$('.field').forEach(function (w) {
       var i = $('input,select,textarea', w);
@@ -878,40 +1070,101 @@
         e.preventDefault();
         if (!validateGroup(f)) return;
         var btn = $('[type=submit]', f); if (btn) btn.classList.add('is-loading');
-        setTimeout(function () {
-          if (btn) btn.classList.remove('is-loading');
-          if (f.hasAttribute('data-wa-form')) {
-            var vals = [];
-            $$('input,select,textarea', f).forEach(function (el) {
-              var lbl = el.closest('.field');
-              var k = lbl ? ($('span', lbl) ? $('span', lbl).textContent : el.name) : el.name;
-              if (el.type === 'radio' && !el.checked) return;
-              if (el.value && el.value.trim()) vals.push(k + ': ' + el.value.trim());
-            });
-            var sum = $('[data-book-sum]');
-            if (sum) vals.unshift('Slot: ' + sum.textContent);
-            var okEl = $('.form-ok', f.parentNode) || $('.form-ok', f);
-            if (okEl) {
-              okEl.innerHTML = 'Request prepared! <a class="link" style="margin-left:8px" target="_blank" rel="noopener" href="' + waUrl('Hello Suit Up Ghana (@_suitupgh):\n' + vals.join('\n')) + '">Send directly on WhatsApp (+233 20 910 5097) →</a>';
-              okEl.classList.add('is-on');
+        if (f.hasAttribute('data-wa-form')) {
+          var vals = [], dataObj = {};
+          $$('input,select,textarea', f).forEach(function (el) {
+            var lbl = el.closest('.field');
+            var k = lbl ? ($('span', lbl) ? $('span', lbl).textContent : el.name) : el.name;
+            if (el.type === 'radio' && !el.checked) return;
+            if (el.value && el.value.trim()) {
+              vals.push(k + ': ' + el.value.trim());
+              if (el.name) dataObj[el.name.toLowerCase()] = el.value.trim();
             }
-            toast('Ready to confirm via WhatsApp or email.');
+          });
+          var sum = $('[data-book-sum]');
+          var isFitting = !!sum || location.pathname.indexOf('fittings') > -1;
+          if (sum && /^Choose a day/i.test(sum.textContent.trim())) {
+            if (btn) btn.classList.remove('is-loading');
+            toast('Please choose a preferred day and time slot first.', 'close');
+            var bkEl = $('#book');
+            if (bkEl) bkEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
             return;
           }
+          if (sum) { vals.unshift('Slot: ' + sum.textContent); dataObj.slot = sum.textContent; }
+
+          var apiPromise = isFitting
+            ? postApi('/api/fittings', {
+                name: dataObj.name || '',
+                phone: dataObj.phone || '',
+                email: dataObj['email (optional)'] || dataObj.email || '',
+                service: dataObj.service || '',
+                slot: dataObj.slot || '',
+                notes: dataObj.notes || ''
+              })
+            : postApi('/api/contact', {
+                name: dataObj.name || '',
+                contact: dataObj.contact || '',
+                topic: dataObj.topic || 'General',
+                message: dataObj.message || ''
+              });
+
+          apiPromise.then(function (res) {
+            if (btn) btn.classList.remove('is-loading');
+            var okEl = $('.form-ok', f.parentNode) || $('.form-ok', f);
+            if (res && res.ok === false && !res.offline) {
+              if (okEl) { okEl.classList.remove('is-on'); okEl.innerHTML = ''; }
+              toast(res.error || 'Please check your details and try again.', 'close');
+              return;
+            }
+            var ref = res && res.ok ? (res.fitting ? res.fitting.refId : (res.enquiry ? res.enquiry.refId : '')) : '';
+            if (isFitting) {
+              var fittings = store.get('suitup_fittings', []);
+              fittings.unshift({
+                refId: ref || ('FIT-' + Math.floor(1000 + Math.random() * 9000)),
+                slot: dataObj.slot || 'Dansoman Showroom',
+                service: dataObj.service || 'Fitting',
+                name: dataObj.name || '',
+                createdAt: new Date().toISOString()
+              });
+              store.set('suitup_fittings', fittings.slice(0, 10));
+            }
+            if (okEl) {
+              var refNote = ref ? ('Reference <b>' + esc(ref) + '</b> logged. ') : 'Request prepared. ';
+              okEl.innerHTML = refNote + '<a class="link" style="margin-left:6px" target="_blank" rel="noopener" href="' + waUrl('Hello Suit Up Ghana (@_suitupgh):\n' + (ref ? ('Ref: ' + ref + '\n') : '') + vals.join('\n')) + '">Send &amp; confirm on WhatsApp (+233 20 910 5097) →</a>';
+              okEl.classList.add('is-on');
+            }
+            toast(ref ? ('Saved (' + ref + '). Confirm on WhatsApp.') : 'Ready to confirm via WhatsApp.');
+          });
+          return;
+        }
+        setTimeout(function () {
+          if (btn) btn.classList.remove('is-loading');
           var go = f.getAttribute('data-redirect'); if (go) { window.location.href = go; return; }
           var ok = $('.form-ok', f.parentNode) || $('.form-ok', f); if (ok) { ok.classList.add('is-on'); }
           toast(f.getAttribute('data-success') || 'Thank you. Message prepared for Suit Up GH.');
           if (f.hasAttribute('data-reset')) f.reset();
-        }, 450);
+        }, 350);
       });
     });
     $$('.nl-form').forEach(function (f) {
       on(f, 'submit', function (e) {
         e.preventDefault();
         var i = $('input', f), m = f.parentNode.querySelector('.nl-msg');
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value.trim())) { if (m) { m.className = 'nl-msg err'; m.textContent = 'Please enter a valid email address.'; } return; }
-        if (m) { m.className = 'nl-msg ok'; m.textContent = 'Thank you. Follow @_suitupgh on Instagram for new drops.'; }
-        toast('Subscribed to Suit Up GH updates.', 'mail'); i.value = '';
+        var email = i.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { if (m) { m.className = 'nl-msg err'; m.textContent = 'Please enter a valid email address.'; } return; }
+        postApi('/api/newsletter', { email: email }).then(function (res) {
+          if (res && res.ok === false && !res.offline) {
+            if (m) { m.className = 'nl-msg err'; m.textContent = res.error || 'Please enter a valid email address.'; }
+            return;
+          }
+          if (m) {
+            m.className = 'nl-msg ok';
+            m.textContent = (res && res.ok)
+              ? 'Subscribed. Follow @_suitupgh on Instagram for new drops.'
+              : 'Follow @_suitupgh on Instagram or WhatsApp 020 910 5097 for new drops.';
+          }
+          toast((res && res.ok) ? 'Subscribed to Suit Up GH updates.' : 'Follow @_suitupgh for drop alerts.', 'mail'); i.value = '';
+        });
       });
     });
   }
@@ -919,6 +1172,15 @@
   function initCheckout() {
     var wrap = $('[data-checkout]'); if (!wrap) return;
     var panels = $$('.co-panel', wrap), steps = $$('.co-steps li'), cur = 0;
+    var placeBtn = $('[data-place]', wrap);
+    if (!cart.length && placeBtn) {
+      placeBtn.disabled = true;
+      var emptyNote = document.createElement('p');
+      emptyNote.className = 'form-note mt-s';
+      emptyNote.style.color = 'var(--error)';
+      emptyNote.innerHTML = 'Your bag is currently empty. <a class="link" href="shop.html">Add at least one piece</a> before submitting an order request.';
+      placeBtn.parentNode.insertBefore(emptyNote, placeBtn);
+    }
     function go(i) {
       cur = i;
       panels.forEach(function (p, j) { p.classList.toggle('is-on', j === i); });
@@ -940,18 +1202,51 @@
     $$('[data-goto]', wrap).forEach(function (b) { on(b, 'click', function () { go(+b.getAttribute('data-goto')); }); });
     $$('[name=delivery]', wrap).forEach(function (r) { on(r, 'change', function () { var s = state(); s.express = r.value === 'express'; store.set('suitup_state', s); renderSummary(); }); });
     var s0 = state(); var cur0 = $$('[name=delivery]', wrap).filter(function (r) { return r.value === (s0.express ? 'express' : 'standard'); })[0]; if (cur0) cur0.checked = true;
-    on($('[data-place]', wrap), 'click', function () {
+    on(placeBtn, 'click', function () {
+      if (!cart.length) { toast('Add a piece to your bag first.', 'close'); return; }
       var agree = $('[data-co-agree]', wrap);
       if (agree && !agree.checked) { toast('Please accept the bespoke & exchange policy to continue.', 'close'); return; }
       var b = this; b.classList.add('is-loading');
-      var orderNo = 'SU-' + (26000 + Math.floor(Math.random() * 900));
-      var waTxt = cartWhatsAppMessage() + '\nOrder Ref: ' + orderNo;
-      store.set('suitup_order_no', orderNo);
-      store.set('suitup_last', { total: totals().total, items: cart.length, wa: waTxt });
-      setTimeout(function () {
+      var gv = function (n) { var e = $('[name=' + n + ']', wrap); return e ? e.value.trim() : ''; };
+      var delEl = $('[name=delivery]:checked', wrap), payEl = $('[name=paymode]:checked', wrap);
+      var payload = {
+        email: gv('email'),
+        phone: gv('phone'),
+        first: gv('first'),
+        last: gv('last'),
+        address: gv('address'),
+        city: gv('city'),
+        region: gv('region'),
+        delivery: delEl ? delEl.value : 'standard',
+        paymode: payEl ? payEl.value : 'momo',
+        items: cart.map(function (l) {
+          var p = byId[l.id], c = p.cols[l.col] || p.cols[0];
+          return { id: l.id, colour: c.n, size: l.size, qty: l.qty };
+        })
+      };
+      postApi('/api/orders', payload).then(function (res) {
+        b.classList.remove('is-loading');
+        if (res && res.ok === false && !res.offline) {
+          toast(res.error || 'Please review your order details and try again.', 'close');
+          return;
+        }
+        var orderNo = (res && res.ok && res.order && res.order.orderNo) ? res.order.orderNo : ('SU-' + (26000 + Math.floor(Math.random() * 900)));
+        var waTxt = cartWhatsAppMessage() + '\nOrder Ref: ' + orderNo + '\nCustomer: ' + payload.first + ' ' + payload.last + ' (' + payload.phone + ')\nArea: ' + payload.address + ', ' + payload.city;
+        var history = store.get('suitup_orders', []);
+        history.unshift({
+          orderNo: orderNo,
+          createdAt: new Date().toISOString(),
+          total: totals().total,
+          enq: totals().enq,
+          items: cart.length,
+          status: res && res.order ? res.order.status : 'Prepared for WhatsApp Confirmation'
+        });
+        store.set('suitup_orders', history.slice(0, 10));
+        store.set('suitup_order_no', orderNo);
+        store.set('suitup_last', { total: totals().total, items: cart.length, wa: waTxt });
         cart = []; store.set('suitup_cart', cart); store.set('suitup_state', { coupon: '', express: false });
         window.location.href = 'order-complete.html';
-      }, 650);
+      });
     });
     on($('[data-sum-toggle]'), 'click', function () { var b = $('[data-sum-box]'); b.hidden = !b.hidden; });
     go(0);
@@ -1100,12 +1395,17 @@
 
   function initJournal() {
     var grid = $('[data-journal]'); if (!grid) return;
-    var cards = $$('.jcard', grid);
+    var cards = $$('.jcard', grid), none = $('[data-j-empty]');
     $$('[data-filter]').forEach(function (b) {
       on(b, 'click', function () {
         $$('[data-filter]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
-        var k = b.getAttribute('data-filter');
-        cards.forEach(function (c) { c.hidden = !(k === 'all' || c.getAttribute('data-cat') === k); });
+        var k = b.getAttribute('data-filter'), vis = 0;
+        cards.forEach(function (c) {
+          var show = (k === 'all' || c.getAttribute('data-cat') === k);
+          c.hidden = !show;
+          if (show) { c.classList.add('is-in'); vis++; }
+        });
+        if (none) none.classList.toggle('is-on', vis === 0);
         grid.classList.remove('is-filtering'); void grid.offsetWidth; grid.classList.add('is-filtering');
       });
     });
@@ -1142,6 +1442,20 @@
     });
     if (location.hash === '#register') { var r = $('[data-auth=register]'); if (r) r.click(); }
     var lo = $('[data-logout]'); on(lo, 'click', function () { toast('Client portal preview signed out.', 'user'); });
+    var ordBox = $('[data-acct-orders]');
+    if (ordBox) {
+      var orders = store.get('suitup_orders', []);
+      ordBox.innerHTML = orders.length
+        ? orders.map(function (o) { return '<div class="row"><b>' + esc(o.orderNo) + '</b><span>' + o.items + ' piece(s)</span><span>' + esc(o.createdAt.slice(0, 10)) + '</span><span><span class="status proc">' + esc(o.status) + '</span></span><b>' + (o.total > 0 ? money(o.total) : 'Enquiry') + '</b></div>'; }).join('')
+        : '<p class="muted mt-s">No order requests submitted from this browser yet. <a class="link" href="shop.html">Explore Collection</a></p>';
+    }
+    var fitBox = $('[data-acct-fittings]');
+    if (fitBox) {
+      var fits = store.get('suitup_fittings', []);
+      fitBox.innerHTML = fits.length
+        ? fits.map(function (ft) { return '<div class="row"><b>' + esc(ft.refId) + '</b><span>' + esc(ft.service) + '</span><span>' + esc(ft.slot) + '</span><span><span class="status ship">Requested</span></span><b>' + esc(ft.name) + '</b></div>'; }).join('')
+        : '<p class="muted mt-s">No fitting requests recorded yet. <a class="link" href="fittings.html">Book a Fitting</a></p>';
+    }
   }
   function initPost() {
     var bar = $('.progress i'), art = $('.prose'); if (!bar || !art) return;
@@ -1201,14 +1515,16 @@
   }
   function initTransitions() {
     var f = $('.page-fade'); if (!f) return;
-    on(window, 'pageshow', function () { f.classList.remove('is-on'); f.classList.remove('is-leaving'); });
+    document.documentElement.classList.remove('boot');
+    on(f, 'animationend', function (e) { if (e.animationName === 'curtainUp') f.classList.add('is-done'); });
+    on(window, 'pageshow', function () { f.classList.remove('is-on', 'is-leaving'); f.classList.add('is-done'); });
     on(document, 'click', function (e) {
       var a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       var h = a.getAttribute('href');
       if (!h || h.charAt(0) === '#' || /^(https?:|mailto:|tel:|javascript:)/.test(h) || a.target === '_blank' || a.hasAttribute('download') || reduce) return;
       if (!/\.html?(\?|#|$)/.test(h) && h.indexOf('.') > -1) return;
-      e.preventDefault(); f.classList.add('is-leaving'); void f.offsetWidth; f.classList.add('is-on');
-      setTimeout(function () { window.location.href = h; }, 450);
+      e.preventDefault(); f.classList.remove('is-done'); f.classList.add('is-leaving'); void f.offsetWidth; f.classList.add('is-on');
+      setTimeout(function () { window.location.href = h; }, 380);
     });
   }
   function initCookie() {
@@ -1219,7 +1535,18 @@
   }
   function initActive() {
     var path = location.pathname.split('/').pop() || 'index.html';
-    $$('[data-page]').forEach(function (a) { if ((a.getAttribute('data-page') || '').split(' ').indexOf(path) > -1) a.classList.add('is-active'); });
+    $$('[data-page]').forEach(function (a) {
+      var pages = (a.getAttribute('data-page') || '').split(' ');
+      var isShopAlias = pages.indexOf('shop.html') > -1 && /^shop.*\.html$/.test(path);
+      if (pages.indexOf(path) > -1 || isShopAlias) a.classList.add('is-active');
+    });
+    $$('[data-search-redirect]').forEach(function (f) {
+      on(f, 'submit', function (e) {
+        e.preventDefault();
+        var inp = $('input', f), q = inp ? inp.value.trim() : '';
+        window.location.href = q ? ('shop.html?q=' + encodeURIComponent(q)) : 'shop.html';
+      });
+    });
   }
 
   /* ---------------------------------------------------------------- BOOT */

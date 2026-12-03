@@ -1,0 +1,13 @@
+{
+  "name": "suitup-ghana-flagship",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Official static + serverless storefront for Suit Up Ghana (@_suitupgh)",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check api/_lib/core.js && node --check api/_lib/store.js && node --check api/health.js && node --check api/orders.js && node --check api/fittings.js && node --check api/contact.js && node --check api/newsletter.js && node --check assets/js/data.js && node --check assets/js/main.js && node --check assets/js/motion.js"
+  }
+}
