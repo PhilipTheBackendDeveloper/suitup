@@ -1514,23 +1514,90 @@
     on(window, 'scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
   }
   function initTransitions() {
-    var f = $('.page-fade'); if (!f) return;
-    document.documentElement.classList.remove('boot');
-    on(f, 'animationend', function (e) { if (e.animationName === 'curtainUp') f.classList.add('is-done'); });
-    on(window, 'pageshow', function () { f.classList.remove('is-on', 'is-leaving'); f.classList.add('is-done'); });
+    var f = $('.page-fade');
+    if (!f) { document.documentElement.classList.remove('boot'); return; }
+    var root = document.documentElement;
+    var isIntro = root.classList.contains('intro');
+    var minDelay = reduce ? 0 : (isIntro ? 2150 : 620);
+    var maxDelay = reduce ? 0 : (isIntro ? 4200 : 1500);
+    var startedAt = Date.now();
+    var line = $('.curtain__line', f);
+    var dismissed = false;
+
+    function setProg(v) {
+      if (line) line.style.setProperty('--prog', String(Math.max(0, Math.min(1, v))));
+    }
+
+    function finishBoot() {
+      if (dismissed) return;
+      dismissed = true;
+      setProg(1);
+      setTimeout(function () {
+        root.classList.remove('boot');
+        f.classList.add('is-done');
+      }, reduce ? 0 : 160);
+    }
+
+    // Step 1: initial thread & emblem draw
+    setProg(isIntro ? 0.35 : 0.6);
+
+    // Step 2: wait logically for fonts + window.load + above-fold hero visual
+    var loadPromise = new Promise(function (resolve) {
+      if (document.readyState === 'complete') resolve();
+      else on(window, 'load', resolve, { once: true });
+    });
+    var fontsPromise = (document.fonts && document.fonts.ready)
+      ? document.fonts.ready.catch(function () {})
+      : Promise.resolve();
+    var heroImg = $('.hero-su__bg img');
+    var heroPromise = (heroImg && !heroImg.complete)
+      ? new Promise(function (resolve) {
+          on(heroImg, 'load', resolve, { once: true });
+          on(heroImg, 'error', resolve, { once: true });
+        })
+      : Promise.resolve();
+
+    setTimeout(function () { if (!dismissed) setProg(0.72); }, isIntro ? 480 : 140);
+
+    Promise.all([loadPromise, fontsPromise, heroPromise]).then(function () {
+      if (dismissed) return;
+      setProg(0.88);
+      var elapsed = Date.now() - startedAt;
+      var waitLeft = Math.max(0, minDelay - elapsed);
+      setTimeout(finishBoot, waitLeft);
+    });
+
+    // Hard safety cap so slow networks never stall entrance
+    setTimeout(finishBoot, maxDelay);
+
+    on(window, 'pageshow', function (ev) {
+      if (ev && ev.persisted) {
+        dismissed = true;
+        root.classList.remove('boot');
+        f.classList.remove('is-on', 'is-leaving');
+        f.classList.add('is-done');
+      }
+    });
+
     on(document, 'click', function (e) {
       var a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       var h = a.getAttribute('href');
       if (!h || h.charAt(0) === '#' || /^(https?:|mailto:|tel:|javascript:)/.test(h) || a.target === '_blank' || a.hasAttribute('download') || reduce) return;
       if (!/\.html?(\?|#|$)/.test(h) && h.indexOf('.') > -1) return;
-      e.preventDefault(); f.classList.remove('is-done'); f.classList.add('is-leaving'); void f.offsetWidth; f.classList.add('is-on');
-      setTimeout(function () { window.location.href = h; }, 380);
+      e.preventDefault();
+      f.classList.remove('is-done');
+      setProg(0.75);
+      f.classList.add('is-leaving');
+      void f.offsetWidth;
+      f.classList.add('is-on');
+      setTimeout(function () { setProg(1); window.location.href = h; }, 440);
     });
   }
   function initCookie() {
     var c = $('.cookie'); if (!c) return;
     if (store.get('suitup_cookie', false)) return;
-    setTimeout(function () { c.classList.add('is-on'); }, 1800);
+    var waitMs = document.documentElement.classList.contains('intro') ? 3800 : 1800;
+    setTimeout(function () { c.classList.add('is-on'); }, waitMs);
     $$('[data-cookie]', c).forEach(function (b) { on(b, 'click', function () { store.set('suitup_cookie', b.getAttribute('data-cookie')); c.classList.remove('is-on'); }); });
   }
   function initActive() {
